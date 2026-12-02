@@ -1,130 +1,502 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffd1e3">
-<title>NEXA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#fff0f5" />
+  <title>NEXA — Virtual Pet & Smart Productivity Buddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
-  <div class="logo">🐰 NEXA</div>
-  <div class="conn"><span id="dot" class="dot"></span><span id="connText">Disconnected</span></div>
-</header>
-<main>
+  <div class="app-shell">
+    <!-- Top Status Header -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <span class="brand-badge">NEXA</span>
+        <div class="clock-weather">
+          <span id="live-clock">--:--</span>
+          <span class="dot">•</span>
+          <span id="weather-display" title="Click to update weather">☀️ 24°C</span>
+        </div>
+      </div>
 
-<section id="home" class="page on">
-  <h1 id="hello">Hello!</h1>
-  <div class="card center">
-    <div class="bunny"><i class="ear"></i><i class="ear r"></i><div class="head"><b class="face">◕ᴗ◕</b></div></div>
-    <p id="petLine">Your NEXA buddy is ready!</p>
-  </div>
-  <div class="grid">
-    <div class="card"><small>Time</small><h2 id="clock">--:--:--</h2></div>
-    <div class="card"><small>Weather</small><h2 id="wx">Loading…</h2></div>
-    <div class="card"><small>Pomodoro</small><h2 id="homePomo">Ready</h2></div>
-    <div class="card"><small>Level <span id="lvA">1</span> · 🔥 <span id="stA">1</span> day streak</small><h2><span id="xpA">0</span> XP</h2></div>
-  </div>
-  <div class="card"><h3>Today's tasks</h3><ul id="homeTasks" class="list"></ul></div>
-  <div class="card"><h3>Quick actions</h3>
-    <div class="row">
-      <button data-act="connect">Connect</button>
-      <button data-act="showtime">Time on OLED</button>
-      <button data-act="showweather">Weather on OLED</button>
-      <button data-act="start">Start focus</button>
-      <button data-act="secret">Secret message</button>
-    </div>
-  </div>
-</section>
+      <div class="header-actions">
+        <div class="coin-pill" title="Nexa Coins">
+          <span>🪙</span>
+          <span id="header-coins">100</span>
+        </div>
+        <button id="ble-connect-btn" class="ble-btn disconnected" aria-label="Connect ESP32 Bluetooth">
+          <span class="ble-dot"></span>
+          <span id="ble-status-text">Connect</span>
+        </button>
+      </div>
+    </header>
 
-<section id="pet" class="page">
-  <h1>My Pet</h1>
-  <div class="card center">
-    <div class="bunny"><i class="ear"></i><i class="ear r"></i><div class="head"><b class="face">◕ᴗ◕</b></div></div>
-    <h3>Expressions</h3><div id="moods" class="row"></div>
-    <h3>Animations</h3><div id="anims" class="row"></div>
-  </div>
-  <div class="card center"><h3>Garden</h3>
-    <div id="garden" class="garden"></div>
-    <p>Seeds: <b id="seedN">1</b> · Plants grown: <b id="grownN">0</b></p>
-    <div class="row"><button data-act="waterGarden">Water the garden</button></div>
-    <p class="hint">Earn seeds from focus sessions and level-ups.</p>
-  </div>
-  <div class="card"><h3>Achievements</h3><div id="achs" class="achs"></div></div>
-</section>
+    <!-- Toast / Feedback Banner -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-<section id="focus" class="page">
-  <h1>Focus</h1>
-  <div class="card center">
-    <h2 id="pomoTime" class="big">25:00</h2>
-    <div class="bar"><i id="pbar"></i></div>
-    <p id="pomoState">Ready for a 25-minute session</p>
-    <div class="row">
-      <button data-act="start">Start</button>
-      <button data-act="pause">Pause</button>
-      <button data-act="reset">Reset</button>
-    </div>
-  </div>
-  <div class="card"><h3>OLED pages</h3><div id="pages" class="row"></div>
-    <div class="row top"><button data-cmd="SLEEP">Sleep</button><button data-cmd="WAKE">Wake</button></div>
-  </div>
-</section>
+    <!-- Main Scrollable Viewport -->
+    <main class="main-content">
 
-<section id="notes" class="page">
-  <h1>Notes &amp; Tasks</h1>
-  <div class="card"><h3>Notes</h3>
-    <textarea id="noteIn" rows="3" placeholder="Write a note…"></textarea>
-    <div class="row"><button data-act="addnote" id="noteBtn">Add note</button><button data-act="cancelnote" id="noteCancel" hidden>Cancel edit</button></div>
-    <ul id="noteList" class="list"></ul>
-  </div>
-  <div class="card"><h3>Tasks</h3>
-    <input id="taskIn" type="text" placeholder="Add a task…" maxlength="100">
-    <div class="row"><button data-act="addtask">Add task</button></div>
-    <ul id="taskList" class="list"></ul>
-  </div>
-</section>
+      <!-- ==================== TAB 1: HOME ==================== -->
+      <section id="tab-home" class="tab-view active">
+        <!-- Pet Hero Card -->
+        <div class="card hero-card">
+          <div class="pet-meta-row">
+            <div>
+              <h1 id="home-pet-name" class="pet-name">Mochi</h1>
+              <span id="home-pet-mood-label" class="pill-tag">Feeling Happy ✨</span>
+            </div>
+            <div class="level-box">
+              <span class="level-badge">LV <strong id="home-level">1</strong></span>
+              <div class="xp-bar-wrap">
+                <div id="home-xp-bar" class="xp-bar-fill" style="width: 20%"></div>
+              </div>
+              <small id="home-xp-text">20 / 100 XP</small>
+            </div>
+          </div>
 
-<section id="settings" class="page">
-  <h1>Settings</h1>
-  <div class="card"><h3>NEXA device</h3>
-    <p>Status: <b id="devStatus">Not connected</b></p>
-    <div class="row"><button data-act="connect">Connect / Reconnect</button><button data-act="disconnect">Disconnect</button></div>
-    <pre id="devLog" class="log">No messages yet.</pre>
-    <p class="hint">Needs Chrome on Android with Bluetooth and location on, over HTTPS.</p>
-  </div>
-  <div class="card"><h3>Notification centre</h3>
-    <div class="row">
-      <button data-act="notifperm">Allow browser notifications</button>
-      <button data-act="secret">Secret message</button>
-      <button data-act="drinkWater">Water reminder</button>
-      <button data-act="takeBreak">Break reminder</button>
-    </div>
-    <input id="remText" type="text" placeholder="Custom reminder text" maxlength="100">
-    <input id="remMin" type="number" min="0" max="240" value="0" aria-label="Minutes from now">
-    <div class="row"><button data-act="remind">Send reminder (minutes from now, 0 = now)</button></div>
-    <p class="hint">Browsers only show reminders while this page is open. A normal website cannot read your phone's other notifications; that needs a companion Android app with Notification Listener permission.</p>
-    <h3>History</h3>
-    <ul id="histList" class="list"></ul>
-    <div class="row"><button data-act="clearhist">Clear history</button></div>
-  </div>
-  <div class="card"><h3>Data</h3>
-    <div class="row"><button data-act="resetdata" class="danger">Reset all saved data</button></div>
-  </div>
-</section>
+          <!-- Interactive SVG Bunny Stage -->
+          <div id="home-bunny-stage" class="bunny-stage" role="button" tabindex="0" aria-label="Pet Mochi">
+            <div class="sparkle s1">✦</div>
+            <div class="sparkle s2">♥</div>
+            <div class="sparkle s3">✦</div>
+            <div id="home-bunny-render" class="bunny-container expr-happy"></div>
+            <p id="pet-speech-bubble" class="speech-bubble">"Welcome back! Ready to shine today?"</p>
+          </div>
 
-</main>
+          <!-- Daily Mood Quick Check-in -->
+          <div class="mood-strip">
+            <span class="strip-label">Today's Mood:</span>
+            <div class="mood-buttons" id="mood-selector">
+              <button class="mood-btn" data-mood="happy" title="Happy">😊</button>
+              <button class="mood-btn" data-mood="excited" title="Excited">🤩</button>
+              <button class="mood-btn" data-mood="love" title="Loved">🥰</button>
+              <button class="mood-btn" data-mood="sleepy" title="Tired">😴</button>
+              <button class="mood-btn" data-mood="sad" title="Down">🥺</button>
+            </div>
+          </div>
+        </div>
 
-<nav>
-  <button data-p="home" class="on"><span>🏠</span>Home</button>
-  <button data-p="pet"><span>🐰</span>My Pet</button>
-  <button data-p="focus"><span>🍅</span>Focus</button>
-  <button data-p="notes"><span>📝</span>Notes</button>
-  <button data-p="settings"><span>⚙️</span>Settings</button>
-</nav>
-<div id="toast" role="status"></div>
-<script src="script.js"></script>
+        <!-- Daily Progress & Pomodoro Summary -->
+        <div class="grid-2">
+          <div class="card stat-card">
+            <span class="stat-icon">🎯</span>
+            <div class="stat-info">
+              <span class="stat-label">Daily Progress</span>
+              <strong id="home-daily-progress">0%</strong>
+              <small id="home-tasks-count">0/0 tasks done</small>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-icon">🍅</span>
+            <div class="stat-info">
+              <span class="stat-label">Focus Today</span>
+              <strong id="home-pomo-summary">0 mins</strong>
+              <small id="home-pomo-sessions">0 sessions</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Motivational Secret Message -->
+        <div class="card quote-card">
+          <div class="card-header-row">
+            <h3>💌 Bunny Note</h3>
+            <button id="new-quote-btn" class="icon-btn" title="New message">↻</button>
+          </div>
+          <p id="daily-motivation-text">"Small steps every day bloom into big gardens."</p>
+        </div>
+
+        <!-- Today's Quick Tasks -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>📋 Today's Tasks</h3>
+            <button class="text-link" data-nav-target="planner">View All →</button>
+          </div>
+          <ul id="home-task-list" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FOCUS ==================== -->
+      <section id="tab-focus" class="tab-view">
+        <div class="card timer-card">
+          <div class="mode-pills">
+            <button class="mode-pill active" data-pomo-mode="focus">Focus</button>
+            <button class="mode-pill" data-pomo-mode="short">Short Break</button>
+            <button class="mode-pill" data-pomo-mode="long">Long Break</button>
+          </div>
+
+          <!-- Circular Timer Display -->
+          <div class="timer-ring-wrap">
+            <svg class="timer-svg" viewBox="0 0 200 200">
+              <circle class="ring-bg" cx="100" cy="100" r="88" />
+              <circle id="timer-progress-ring" class="ring-fg" cx="100" cy="100" r="88" />
+            </svg>
+            <div class="timer-center">
+              <div id="focus-bunny-mini" class="mini-bunny"></div>
+              <div id="timer-display" class="timer-digits">25:00</div>
+              <span id="timer-status-label" class="timer-sub">Ready to focus</span>
+            </div>
+          </div>
+
+          <!-- Active Task Selector -->
+          <div class="form-group">
+            <label for="focus-task-select">Focusing on:</label>
+            <select id="focus-task-select" class="input-field">
+              <option value="">General Study / Deep Work</option>
+            </select>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="timer-controls">
+            <button id="timer-start-btn" class="btn btn-primary">▶ Start</button>
+            <button id="timer-pause-btn" class="btn btn-secondary" disabled>⏸ Pause</button>
+            <button id="timer-reset-btn" class="btn btn-ghost">↺ Reset</button>
+          </div>
+
+          <!-- Custom Durations -->
+          <details class="custom-duration-details">
+            <summary>⚙️ Custom Durations (mins)</summary>
+            <div class="duration-inputs">
+              <div>
+                <label>Focus</label>
+                <input type="number" id="custom-focus-min" min="1" max="120" value="25" class="input-field" />
+              </div>
+              <div>
+                <label>Short</label>
+                <input type="number" id="custom-short-min" min="1" max="30" value="5" class="input-field" />
+              </div>
+              <div>
+                <label>Long</label>
+                <input type="number" id="custom-long-min" min="5" max="60" value="15" class="input-field" />
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Focus Ambient Sound Synthesizer (Web Audio API - Zero External Broken Links) -->
+        <div class="card">
+          <h3>🎧 Cozy Ambient Sounds</h3>
+          <p class="subtext">Synthesized calming audio for deep concentration</p>
+          <div class="sound-grid">
+            <button class="sound-btn" data-sound="off">🔇 Off</button>
+            <button class="sound-btn" data-sound="rain">🌧️ Soft Rain</button>
+            <button class="sound-btn" data-sound="wind">🍃 Breeze</button>
+            <button class="sound-btn" data-sound="stream">🌊 Brook</button>
+          </div>
+        </div>
+
+        <!-- Focus Stats -->
+        <div class="card">
+          <h3>📊 Focus Statistics</h3>
+          <div class="grid-3">
+            <div class="mini-stat">
+              <strong id="stat-sessions-total">0</strong>
+              <span>Sessions</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-minutes-total">0m</strong>
+              <span>Total Time</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="stat-streak-days">1d</strong>
+              <span>Streak</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: BUDDY ==================== -->
+      <section id="tab-buddy" class="tab-view">
+        <!-- Virtual Bedroom & Bunny -->
+        <div id="pet-bedroom-stage" class="card bedroom-card room-pastel">
+          <div class="bedroom-header">
+            <div>
+              <h2 id="buddy-name-title">Mochi's Room</h2>
+              <span class="pill-tag">❤️ Friendship: <strong id="friendship-points">50</strong> pts</span>
+            </div>
+            <button id="rename-pet-btn" class="icon-btn" title="Rename Pet">✏️</button>
+          </div>
+
+          <!-- Room Decor Elements -->
+          <div class="room-decor-layer">
+            <span id="room-decor-left" class="decor-item">🪴</span>
+            <span id="room-decor-top" class="decor-item">🌙</span>
+            <span id="room-decor-right" class="decor-item">🧸</span>
+          </div>
+
+          <!-- Large Interactive Bunny -->
+          <div id="buddy-bunny-stage" class="bunny-stage large">
+            <div id="buddy-bunny-render" class="bunny-container expr-happy"></div>
+          </div>
+
+          <!-- Pet Needs Bars -->
+          <div class="needs-grid">
+            <div class="need-item">
+              <span>🍓 Fullness</span>
+              <div class="progress-track"><div id="bar-hunger" class="progress-fill pink" style="width: 80%"></div></div>
+            </div>
+            <div class="need-item">
+              <span>🎀 Happiness</span>
+              <div class="progress-track"><div id="bar-happiness" class="progress-fill peach" style="width: 85%"></div></div>
+            </div>
+          </div>
+
+          <!-- Bonding Actions -->
+          <div class="bonding-actions">
+            <button id="action-feed-btn" class="bond-btn">🍓 Feed (+10 XP)</button>
+            <button id="action-play-btn" class="bond-btn">🧶 Play (+15 XP)</button>
+            <button id="action-pet-btn" class="bond-btn">💖 Cuddle (+5 XP)</button>
+            <button id="action-dance-btn" class="bond-btn">💃 Dance</button>
+          </div>
+        </div>
+
+        <!-- Expression Tester & Wardrobe -->
+        <div class="card">
+          <h3>🎭 Expressions & Outfits</h3>
+          <div class="chip-scroll" id="expression-buttons">
+            <button class="chip" data-expr="happy">Happy</button>
+            <button class="chip" data-expr="excited">Excited</button>
+            <button class="chip" data-expr="love">Love</button>
+            <button class="chip" data-expr="focused">Focused</button>
+            <button class="chip" data-expr="sleepy">Sleepy</button>
+            <button class="chip" data-expr="sleeping">Sleeping</button>
+            <button class="chip" data-expr="dancing">Dancing</button>
+            <button class="chip" data-expr="surprised">Surprised</button>
+            <button class="chip" data-expr="sad">Sad</button>
+          </div>
+
+          <h4 class="sub-heading">👗 Equipped Accessories & Room Theme</h4>
+          <div id="owned-items-list" class="chip-scroll"></div>
+        </div>
+
+        <!-- Digital Garden -->
+        <div class="card garden-card">
+          <div class="card-header-row">
+            <h3>🌷 Digital Garden</h3>
+            <span class="pill-tag">🌱 Seeds: <strong id="seed-count">2</strong></span>
+          </div>
+          <p class="subtext">Complete tasks & focus sessions to earn seeds and water flowers!</p>
+          <div id="garden-plots" class="garden-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: PLANNER ==================== -->
+      <section id="tab-planner" class="tab-view">
+        <!-- Sub-navigation pills inside Planner -->
+        <div class="subtab-bar">
+          <button class="subtab-btn active" data-subtab="tasks">✅ Tasks</button>
+          <button class="subtab-btn" data-subtab="timetable">📅 Timetable</button>
+          <button class="subtab-btn" data-subtab="habits">🔥 Habits</button>
+          <button class="subtab-btn" data-subtab="notes">📝 Notes & Journal</button>
+        </div>
+
+        <!-- Subtab 1: Task Manager & Deadlines -->
+        <div id="subtab-tasks" class="subtab-panel active">
+          <div class="card">
+            <h3>Add Task / Deadline</h3>
+            <form id="add-task-form" class="stack-form">
+              <input type="text" id="task-title-input" placeholder="e.g., Revise Chapter 4 Biology..." class="input-field" required />
+              <div class="row-2">
+                <input type="date" id="task-date-input" class="input-field" />
+                <select id="task-priority-input" class="input-field">
+                  <option value="normal">Normal Priority</option>
+                  <option value="high">Urgent ⭐</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">+ Add Task (+20 XP on complete)</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Active & Completed Tasks</h3>
+            <ul id="planner-task-list" class="clean-list"></ul>
+          </div>
+        </div>
+
+        <!-- Subtab 2: Study Timetable -->
+        <div id="subtab-timetable" class="subtab-panel">
+          <div class="card">
+            <h3>📚 Study Timetable</h3>
+            <form id="add-timetable-form" class="stack-form">
+              <div class="row-2">
+                <select id="tt-day-input" class="input-field">
+                  <option value="Mon">Monday</option>
+                  <option value="Tue">Tuesday</option>
+                  <option value="Wed">Wednesday</option>
+                  <option value="Thu">Thursday</option>
+                  <option value="Fri">Friday</option>
+                  <option value="Sat">Saturday</option>
+                  <option value="Sun">Sunday</option>
+                </select>
+                <input type="time" id="tt-time-input" class="input-field" required />
+              </div>
+              <input type="text" id="tt-subject-input" placeholder="Subject (e.g., Embedded Systems)" class="input-field" required />
+              <button type="submit" class="btn btn-primary full-width">+ Add Slot</button>
+            </form>
+            <ul id="timetable-list" class="clean-list mt-12"></ul>
+          </div>
+        </div>
+
+        <!-- Subtab 3: Habit Tracker & Calendar Streaks -->
+        <div id="subtab-habits" class="subtab-panel">
+          <div class="card">
+            <div class="card-header-row">
+              <h3>🔥 Daily Habit Tracker</h3>
+              <span class="pill-tag">Streak: <strong id="habit-streak-badge">1</strong> days</span>
+            </div>
+            <form id="add-habit-form" class="inline-form">
+              <input type="text" id="habit-input" placeholder="New daily habit (e.g., Drink 2L water)" class="input-field" required />
+              <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+            <ul id="habit-list" class="clean-list mt-12"></ul>
+          </div>
+
+          <div class="card">
+            <h3>🗓️ 14-Day Activity Calendar</h3>
+            <div id="streak-calendar-grid" class="calendar-strip"></div>
+          </div>
+        </div>
+
+        <!-- Subtab 4: Notes & Daily Journal -->
+        <div id="subtab-notes" class="subtab-panel">
+          <div class="card">
+            <h3>📝 Quick Note (Syncs to OLED)</h3>
+            <form id="add-note-form" class="stack-form">
+              <input type="text" id="note-title-input" placeholder="Note title..." class="input-field" required />
+              <textarea id="note-body-input" rows="2" placeholder="Write key formula, reminder, or idea..." class="input-field" required></textarea>
+              <button type="submit" class="btn btn-primary full-width">Save Note & Send to OLED</button>
+            </form>
+            <div id="notes-list" class="notes-grid mt-12"></div>
+          </div>
+
+          <div class="card">
+            <h3>🌸 Daily Gratitude Journal</h3>
+            <form id="add-journal-form" class="stack-form">
+              <textarea id="journal-entry-input" rows="3" placeholder="Today I am grateful for..." class="input-field" required></textarea>
+              <button type="submit" class="btn btn-secondary full-width">Save Journal Entry (+15 XP)</button>
+            </form>
+            <ul id="journal-list" class="clean-list mt-12"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: MORE ==================== -->
+      <section id="tab-more" class="tab-view">
+        <!-- Daily Quests -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>📜 Daily Quests</h3>
+            <span class="pill-tag">Resets Daily</span>
+          </div>
+          <ul id="daily-quests-list" class="clean-list"></ul>
+        </div>
+
+        <!-- Mystery Rewards -->
+        <div class="card mystery-card">
+          <div class="card-header-row">
+            <h3>🎁 Mystery Treasure Chest</h3>
+            <span id="chest-status-tag" class="pill-tag">Locked</span>
+          </div>
+          <p class="subtext">Reach milestones (every 100 XP or 3 completed tasks) to unlock a surprise chest!</p>
+          <button id="open-mystery-btn" class="btn btn-primary full-width" disabled>✨ Open Mystery Chest (0 Available)</button>
+        </div>
+
+        <!-- Pet Shop -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>🛍️ Kawaii Pet Shop</h3>
+            <span class="pill-tag">🪙 <strong id="shop-coins">100</strong></span>
+          </div>
+          <div id="pet-shop-grid" class="shop-grid"></div>
+        </div>
+
+        <!-- Weekly Productivity Analytics -->
+        <div class="card">
+          <h3>📈 Productivity Analytics</h3>
+          <div id="analytics-bars" class="bar-chart"></div>
+          <p id="analytics-summary" class="subtext mt-8"></p>
+        </div>
+
+        <!-- Pet Memories & Milestones -->
+        <div class="card">
+          <h3>📸 Pet Memories & Milestones</h3>
+          <div class="grid-3 mb-10">
+            <div class="mini-stat">
+              <strong id="mem-visits">1</strong>
+              <span>Visits</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="mem-tasks">0</strong>
+              <span>Tasks Done</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="mem-flowers">0</strong>
+              <span>Blooms</span>
+            </div>
+          </div>
+          <ul id="memories-timeline" class="clean-list"></ul>
+        </div>
+
+        <!-- Notifications & Android Info -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>🔔 Alerts & Notification Log</h3>
+            <button id="enable-browser-notif-btn" class="btn btn-secondary btn-sm">Enable Browser Alerts</button>
+          </div>
+          <p class="info-note">
+            ℹ️ <strong>Platform Note:</strong> Web browsers can display NEXA timer & reminder notifications when permitted. Reading system-wide notifications from third-party Android apps requires a native Android companion bridge app due to browser security sandboxing.
+          </p>
+          <ul id="notification-history-list" class="clean-list mt-8"></ul>
+        </div>
+
+        <!-- Settings, OLED Sync & Data Backup -->
+        <div class="card">
+          <h3>⚙️ ESP32 OLED & Data Settings</h3>
+          <div class="stack-form">
+            <button id="sync-oled-now-btn" class="btn btn-primary full-width">📡 Force Sync State to ESP32 OLED</button>
+            <div class="row-2">
+              <button id="export-data-btn" class="btn btn-secondary">⬇️ Export Backup</button>
+              <label class="btn btn-secondary file-label">
+                ⬆️ Import Backup
+                <input type="file" id="import-data-input" accept=".json" hidden />
+              </label>
+            </div>
+            <button id="reset-demo-btn" class="btn btn-danger full-width">Reset All App Data</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom 5-Item Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button class="nav-item active" data-tab="home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" data-tab="focus">
+        <span class="nav-icon">⏱️</span>
+        <span class="nav-label">Focus</span>
+      </button>
+      <button class="nav-item" data-tab="buddy">
+        <span class="nav-icon">🐰</span>
+        <span class="nav-label">Buddy</span>
+      </button>
+      <button class="nav-item" data-tab="planner">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Planner</span>
+      </button>
+      <button class="nav-item" data-tab="more">
+        <span class="nav-icon">✨</span>
+        <span class="nav-label">More</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
